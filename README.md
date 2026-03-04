@@ -3,7 +3,7 @@ flashback
 
 FlashBack is a file backup system for "Flash drives" and other media.
   
-Authors:
+Authors:f
 Byron Heads
 Lucas Holt
 Chris Tubbs
