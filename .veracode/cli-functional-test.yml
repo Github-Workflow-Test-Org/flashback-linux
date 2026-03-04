@@ -1,0 +1,41 @@
+name: Flashback linux c++
+testcases:
+- name: Flashback Linux Packaging
+  steps:
+  - script: |
+      cd ../
+      echo "Updating packages and installing dependencies"
+      dnf update -y
+      dnf install -y sqlite-devel libarchive-devel bzip2-devel
+      veracode package --source . --type directory --output .veracode/output/auto --trust
+    assertions:
+      - result.code ShouldEqual 0
+      - result.timeseconds ShouldBeLessThan 50
+      - result.systemout ShouldContainSubstring "Packaging code for project flashback. Please wait; this may take a while..."
+      - result.systemout ShouldContainSubstring "Verifying source project language ..."
+      - result.systemout ShouldContainSubstring "Packaging preprocessed C/C++ artifacts for PreprocessedCppPackager publish path"
+      - result.systemout ShouldContainSubstring "C/C++ preprocessing successfully completed."
+      - result.systemout ShouldContainSubstring "C/C++ project flashback packaged to:"
+      - result.systemout ShouldContainSubstring "packager-functional-test-scripts/cpp/flashback/.veracode/output/auto/veracode-auto-pack-flashback-preprocessed_c_cpp.zip"
+      - result.systemout ShouldContainSubstring "Packaging generic Javascript artifact for no-pm project."
+      - result.systemout ShouldContainSubstring "Successfully created 2 artifact(s)."
+
+  - type: check-zip-count
+    zip-file: "veracode-auto-pack-flashback-js-no-pm.zip"
+    assertions:
+      - result.zip-file.count ShouldEqual 5
+
+  - type: check-zip-contents
+    zip-file: "veracode-auto-pack-flashback-js-no-pm.zip"
+    assertions:
+      - result.zip-file.difference ShouldBeEmpty
+
+  - type: check-zip-count
+    zip-file: "veracode-auto-pack-flashback-preprocessed_c_cpp.zip"
+    assertions:
+      - result.zip-file.count ShouldEqual 23
+
+  - type: check-zip-contents
+    zip-file: "veracode-auto-pack-flashback-preprocessed_c_cpp.zip"
+    assertions:
+      - result.zip-file.difference ShouldBeEmpty
